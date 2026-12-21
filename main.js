@@ -58,10 +58,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const scrollableDistance = docHeight - windowHeight;
         if (scrollableDistance <= 0) return;
 
-        // ページの全高の半分（50%以上）スクロールされた場合のみ表示
+        // ページの35%以上スクロールされたら表示（情報だけ見たいスマホユーザーにも届きやすく）
         const scrollPercentage = (scrollTop / scrollableDistance) * 100;
 
-        if (scrollPercentage >= 50) {
+        if (scrollPercentage >= 35) {
             popup.classList.add('visible');
         } else {
             popup.classList.remove('visible');
