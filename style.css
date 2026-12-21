@@ -558,6 +558,7 @@ header.scrolled .logo {
 .faq-list {
   max-width: 780px;
   margin: 0 auto;
+  text-align: left;
 }
 
 .faq-item {
@@ -567,19 +568,28 @@ header.scrolled .logo {
   border: 1px solid rgba(226, 213, 199, 0.65);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
   overflow: hidden;
+  text-align: left;
 }
 
 .faq-q {
   font-weight: 700;
-  font-size: 0.95rem;
-  padding: 16px 18px;
+  font-size: 0.85rem;
+  padding: 14px 16px;
   cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
   user-select: none;
   line-height: 1.5;
+  text-align: left;
+}
+
+.faq-q-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
 }
 
 .faq-q::-webkit-details-marker {
@@ -590,7 +600,7 @@ header.scrolled .logo {
   content: 'Q';
   flex-shrink: 0;
   color: var(--primary-accent);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-family: 'Noto Serif JP', serif;
   border-bottom: 1px solid var(--primary-accent);
   line-height: 1.1;
@@ -599,7 +609,7 @@ header.scrolled .logo {
 .faq-q::after {
   content: '+';
   margin-left: auto;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   color: var(--primary-accent);
   transition: transform 0.25s ease;
   flex-shrink: 0;
@@ -610,10 +620,11 @@ header.scrolled .logo {
 }
 
 .faq-a {
-  padding: 0 18px 18px 42px;
+  padding: 0 16px 16px 40px;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   line-height: 1.75;
+  text-align: left;
 }
 
 /* Footer */
@@ -927,13 +938,13 @@ footer {
   }
 
   .faq-q {
-    font-size: 1.02rem;
-    padding: 20px 24px;
+    font-size: 0.94rem;
+    padding: 18px 22px;
   }
 
   .faq-a {
-    padding: 0 24px 22px 52px;
-    font-size: 0.95rem;
+    padding: 0 22px 20px 46px;
+    font-size: 0.88rem;
   }
 
   footer {
