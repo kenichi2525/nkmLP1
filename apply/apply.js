@@ -163,6 +163,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const formSection = document.getElementById('formSection');
   const completeSection = document.getElementById('completeSection');
   const form = document.getElementById('applyForm');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const stepLabel1 = document.getElementById('stepLabel1');
+  const stepLabel2 = document.getElementById('stepLabel2');
+  const stepProgressBar = document.getElementById('stepProgressBar');
+  const stepSelectionSummary = document.getElementById('stepSelectionSummary');
+  const nextStepBtn = document.getElementById('nextStepBtn');
+  const prevStepBtn = document.getElementById('prevStepBtn');
   const demoModeBadge = document.getElementById('demoModeBadge');
   const repeatBanner = document.getElementById('repeatBanner');
   const clearProfileBtn = document.getElementById('clearProfileBtn');
@@ -223,6 +231,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // 「次へ進む」ボタン（ステップ1 → ステップ2）
+  nextStepBtn.addEventListener('click', () => {
+    clearAllErrors();
+    fireFormStartOnce();
+
+    const payload = collectPayload();
+    const step1Error = validateStep1(payload);
+    if (step1Error) {
+      showFieldError(step1Error.field, step1Error.message);
+      trackEvent('form_submit_error', {
+        error_type: step1Error.errorType,
+      });
+      focusErrorElement(step1Error.field);
+      return;
+    }
+
+    renderSelectionSummary(payload);
+    goToStep(2);
+  });
+
+  // 「← 日程・職種の選択に戻る」ボタン（ステップ2 → ステップ1）
+  prevStepBtn.addEventListener('click', () => {
+    clearAllErrors();
+    goToStep(1);
+  });
+
   // 「入力をクリア」ボタン
   clearProfileBtn.addEventListener('click', () => {
     clearProfile();
@@ -236,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleRoleOtherField(false, false);
     repeatBanner.hidden = true;
     clearAllErrors();
+    goToStep(1);
   });
 
   // フォーム送信
@@ -244,14 +279,24 @@ document.addEventListener('DOMContentLoaded', () => {
     clearAllErrors();
 
     const payload = collectPayload();
-    const validationError = validatePayload(payload);
-
-    if (validationError) {
-      showFieldError(validationError.field, validationError.message);
+    const step1Error = validateStep1(payload);
+    if (step1Error) {
+      goToStep(1);
+      showFieldError(step1Error.field, step1Error.message);
       trackEvent('form_submit_error', {
-        error_type: validationError.errorType,
+        error_type: step1Error.errorType,
       });
-      focusErrorElement(validationError.field);
+      focusErrorElement(step1Error.field);
+      return;
+    }
+
+    const step2Error = validateStep2(payload);
+    if (step2Error) {
+      showFieldError(step2Error.field, step2Error.message);
+      trackEvent('form_submit_error', {
+        error_type: step2Error.errorType,
+      });
+      focusErrorElement(step2Error.field);
       return;
     }
 
@@ -303,12 +348,63 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isRepeatUser) {
       repeatBanner.hidden = false;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToStep(1);
   });
 
   // -----------------------------------------------------------------------
   // ヘルパー関数
   // -----------------------------------------------------------------------
+  function goToStep(stepNum) {
+    if (stepNum === 2) {
+      step1.hidden = true;
+      step2.hidden = false;
+      stepLabel1.classList.remove('is-active');
+      stepLabel2.classList.add('is-active');
+      stepProgressBar.style.width = '100%';
+    } else {
+      step2.hidden = true;
+      step1.hidden = false;
+      stepLabel2.classList.remove('is-active');
+      stepLabel1.classList.add('is-active');
+      stepProgressBar.style.width = '50%';
+    }
+    formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderSelectionSummary(payload) {
+    const selectedEvent = eventsData.find((ev) => ev.eventId === payload.eventId);
+    const eventText = selectedEvent
+      ? `${selectedEvent.dateLabel} ${selectedEvent.time}`
+      : payload.eventId;
+    const rolesText = payload.roles
+      .map((r) => (r === 'その他' && payload.roleOther ? `その他（${payload.roleOther}）` : r))
+      .join('、');
+
+    stepSelectionSummary.innerHTML = '';
+
+    const dateItem = document.createElement('span');
+    dateItem.className = 'selection-summary-item';
+    const dateLabel = document.createElement('span');
+    dateLabel.className = 'selection-summary-label';
+    dateLabel.textContent = '日程';
+    const dateVal = document.createElement('span');
+    dateVal.textContent = eventText;
+    dateItem.appendChild(dateLabel);
+    dateItem.appendChild(dateVal);
+
+    const roleItem = document.createElement('span');
+    roleItem.className = 'selection-summary-item';
+    const roleLabel = document.createElement('span');
+    roleLabel.className = 'selection-summary-label';
+    roleLabel.textContent = '職種';
+    const roleVal = document.createElement('span');
+    roleVal.textContent = rolesText;
+    roleItem.appendChild(roleLabel);
+    roleItem.appendChild(roleVal);
+
+    stepSelectionSummary.appendChild(dateItem);
+    stepSelectionSummary.appendChild(roleItem);
+  }
   function fireFormStartOnce() {
     if (hasFormStarted) return;
     hasFormStarted = true;
@@ -524,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  function validatePayload(data) {
+  function validateStep1(data) {
     if (!data.eventId) {
       return {
         field: 'eventId',
@@ -532,6 +628,24 @@ document.addEventListener('DOMContentLoaded', () => {
         message: '希望日程を1つお選びください。',
       };
     }
+    if (!data.roles || data.roles.length === 0) {
+      return {
+        field: 'roles',
+        errorType: 'no_role',
+        message: '職種を1つ以上お選びください。',
+      };
+    }
+    if (data.roles.includes('その他') && !data.roleOther) {
+      return {
+        field: 'roleOther',
+        errorType: 'no_role_other',
+        message: '「その他」を選択した場合は内容をご入力ください。',
+      };
+    }
+    return null;
+  }
+
+  function validateStep2(data) {
     if (!data.nickname) {
       return {
         field: 'nickname',
@@ -552,20 +666,6 @@ document.addEventListener('DOMContentLoaded', () => {
         field: 'email',
         errorType: 'invalid_email',
         message: 'メールアドレスの形式が正しくないようです。',
-      };
-    }
-    if (!data.roles || data.roles.length === 0) {
-      return {
-        field: 'roles',
-        errorType: 'no_role',
-        message: '職種を1つ以上お選びください。',
-      };
-    }
-    if (data.roles.includes('その他') && !data.roleOther) {
-      return {
-        field: 'roleOther',
-        errorType: 'no_role_other',
-        message: '「その他」を選択した場合は内容をご入力ください。',
       };
     }
     if (!data.agreed) {

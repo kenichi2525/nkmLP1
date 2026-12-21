@@ -67,11 +67,22 @@
     <main>
       <!-- フォームカード -->
       <section id="formSection" class="card form-card" aria-label="参加申込フォーム">
+        <!-- ステップインジケーター -->
+        <div class="step-indicator" aria-label="入力ステップ">
+          <div class="step-labels">
+            <span id="stepLabel1" class="step-label is-active">1. 日程・職種</span>
+            <span id="stepLabel2" class="step-label">2. 連絡先・送信</span>
+          </div>
+          <div class="step-progress-track" aria-hidden="true">
+            <div id="stepProgressBar" class="step-progress-bar" style="width: 50%;"></div>
+          </div>
+        </div>
+
         <!-- リピーター向け自動入力バナー -->
         <div id="repeatBanner" class="repeat-banner" role="status" hidden>
           <div class="repeat-banner-text">
             <strong>前回の入力内容を自動で反映しました</strong>
-            <span>（日程を選んで送信するだけです）</span>
+            <span>（日程を選んで進むだけです）</span>
           </div>
           <button type="button" id="clearProfileBtn" class="btn-link-clear">
             入力をクリア
@@ -79,142 +90,158 @@
         </div>
 
         <form id="applyForm" novalidate>
-          <!-- 1. 希望日程 -->
-          <fieldset class="form-group" id="group-eventId">
-            <legend class="form-label">
-              希望日程 <span class="badge-required">必須</span>
-            </legend>
-            <p class="form-hint">参加を希望する開催回を1つお選びください。</p>
+          <!-- ステップ1: 希望日程・職種 -->
+          <div id="step1" class="form-step">
+            <!-- 1. 希望日程 -->
+            <fieldset class="form-group" id="group-eventId">
+              <legend class="form-label">
+                希望日程 <span class="badge-required">必須</span>
+              </legend>
+              <p class="form-hint">参加を希望する開催回を1つお選びください。</p>
 
-            <div id="scheduleContainer" class="schedule-list" aria-live="polite">
-              <div class="schedule-loading">
-                <span class="spinner" aria-hidden="true"></span>
-                <span>開催日程を読み込んでいます...</span>
+              <div id="scheduleContainer" class="schedule-list" aria-live="polite">
+                <div class="schedule-loading">
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>開催日程を読み込んでいます...</span>
+                </div>
               </div>
-            </div>
 
-            <div id="error-eventId" class="error-message" role="alert" hidden></div>
-          </fieldset>
+              <div id="error-eventId" class="error-message" role="alert" hidden></div>
+            </fieldset>
 
-          <!-- 2. 表示名・ニックネーム -->
-          <div class="form-group" id="group-nickname">
-            <label for="nickname" class="form-label">
-              表示名・ニックネーム <span class="badge-required">必須</span>
-            </label>
-            <p class="form-hint">
-              オープンチャットでの表示名や、当日の呼び名として利用します（本名でなくてもOKです）
-            </p>
-            <input
-              type="text"
-              id="nickname"
-              name="nickname"
-              class="form-input"
-              placeholder="例：たろう / はなこ"
-              maxlength="40"
-              autocomplete="nickname"
-              required
-            >
-            <div id="error-nickname" class="error-message" role="alert" hidden></div>
-          </div>
+            <!-- 2. 職種（複数選択可） -->
+            <fieldset class="form-group" id="group-roles">
+              <legend class="form-label">
+                職種 <span class="badge-required">必須</span>
+                <span class="label-sub">（複数選択可）</span>
+              </legend>
+              <p class="form-hint">当てはまるものをすべてお選びください。</p>
 
-          <!-- 3. メールアドレス -->
-          <div class="form-group" id="group-email">
-            <label for="email" class="form-label">
-              メールアドレス <span class="badge-required">必須</span>
-            </label>
-            <p class="form-hint">
-              承認通知・オープンチャットURLをお送りします
-            </p>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              class="form-input"
-              placeholder="例：example@mail.com"
-              autocomplete="email"
-              inputmode="email"
-              required
-            >
-            <div id="error-email" class="error-message" role="alert" hidden></div>
-          </div>
-
-          <!-- 4. 職種（複数選択可） -->
-          <fieldset class="form-group" id="group-roles">
-            <legend class="form-label">
-              職種 <span class="badge-required">必須</span>
-              <span class="label-sub">（複数選択可）</span>
-            </legend>
-            <p class="form-hint">当てはまるものをすべてお選びください。</p>
-
-            <div class="role-grid">
-              <label class="role-chip">
-                <input type="checkbox" name="roles" value="看護師">
-                <span class="role-chip-box">看護師</span>
-              </label>
-              <label class="role-chip">
-                <input type="checkbox" name="roles" value="保健師">
-                <span class="role-chip-box">保健師</span>
-              </label>
-              <label class="role-chip">
-                <input type="checkbox" name="roles" value="助産師">
-                <span class="role-chip-box">助産師</span>
-              </label>
-              <label class="role-chip">
-                <input type="checkbox" name="roles" value="看護学生">
-                <span class="role-chip-box">看護学生</span>
-              </label>
-              <label class="role-chip">
-                <input type="checkbox" name="roles" value="その他" id="roleOtherCheckbox">
-                <span class="role-chip-box">その他</span>
-              </label>
-            </div>
-
-            <!-- 「その他」選択時のみスムーズに表示 -->
-            <div id="roleOtherWrapper" class="role-other-wrapper" aria-hidden="true">
-              <div class="role-other-inner">
-                <label for="roleOther" class="form-sublabel">
-                  その他の職種をご記入ください <span class="badge-required">必須</span>
+              <div class="role-grid">
+                <label class="role-chip">
+                  <input type="checkbox" name="roles" value="看護師">
+                  <span class="role-chip-box">看護師</span>
                 </label>
-                <input
-                  type="text"
-                  id="roleOther"
-                  name="roleOther"
-                  class="form-input"
-                  placeholder="例：養護教諭、臨床検査技師 など"
-                  maxlength="60"
-                  disabled
-                >
-                <div id="error-roleOther" class="error-message" role="alert" hidden></div>
+                <label class="role-chip">
+                  <input type="checkbox" name="roles" value="保健師">
+                  <span class="role-chip-box">保健師</span>
+                </label>
+                <label class="role-chip">
+                  <input type="checkbox" name="roles" value="助産師">
+                  <span class="role-chip-box">助産師</span>
+                </label>
+                <label class="role-chip">
+                  <input type="checkbox" name="roles" value="看護学生">
+                  <span class="role-chip-box">看護学生</span>
+                </label>
+                <label class="role-chip">
+                  <input type="checkbox" name="roles" value="その他" id="roleOtherCheckbox">
+                  <span class="role-chip-box">その他</span>
+                </label>
               </div>
-            </div>
 
-            <div id="error-roles" class="error-message" role="alert" hidden></div>
-          </fieldset>
+              <!-- 「その他」選択時のみスムーズに表示 -->
+              <div id="roleOtherWrapper" class="role-other-wrapper" aria-hidden="true">
+                <div class="role-other-inner">
+                  <label for="roleOther" class="form-sublabel">
+                    その他の職種をご記入ください <span class="badge-required">必須</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="roleOther"
+                    name="roleOther"
+                    class="form-input"
+                    placeholder="例：養護教諭、臨床検査技師 など"
+                    maxlength="60"
+                    disabled
+                  >
+                  <div id="error-roleOther" class="error-message" role="alert" hidden></div>
+                </div>
+              </div>
 
-          <!-- 5. 参加ルールへの同意 -->
-          <div class="form-group" id="group-agreed">
-            <div class="form-label">
-              参加ルールへの同意 <span class="badge-required">必須</span>
+              <div id="error-roles" class="error-message" role="alert" hidden></div>
+            </fieldset>
+
+            <!-- 次へボタン -->
+            <div class="submit-area">
+              <button type="button" id="nextStepBtn" class="btn-submit">
+                次へ進む
+              </button>
             </div>
-            <label class="agree-card" for="agreed">
-              <input type="checkbox" id="agreed" name="agreed" required>
-              <span class="agree-check" aria-hidden="true"></span>
-              <span class="agree-text">「勧誘・営業目的ではないこと」に同意します。</span>
-            </label>
-            <div id="error-agreed" class="error-message" role="alert" hidden></div>
           </div>
 
-          <!-- フォーム全体のエラー（送信失敗など） -->
-          <div id="formGlobalError" class="global-error" role="alert" hidden></div>
+          <!-- ステップ2: ニックネーム・メールアドレス・同意 -->
+          <div id="step2" class="form-step" hidden>
+            <!-- ステップ1の選択内容サマリー -->
+            <div id="stepSelectionSummary" class="selection-summary" aria-live="polite"></div>
 
-          <!-- 送信ボタン -->
-          <div class="submit-area">
-            <button type="submit" id="submitBtn" class="btn-submit">
-              この内容で申し込む
-            </button>
-            <p class="submit-note">
-              送信後、ご入力のメールアドレスへ仮受付メールをお送りします。
-            </p>
+            <!-- 3. 表示名・ニックネーム -->
+            <div class="form-group" id="group-nickname">
+              <label for="nickname" class="form-label">
+                表示名・ニックネーム <span class="badge-required">必須</span>
+              </label>
+              <p class="form-hint">
+                オープンチャットでの表示名や、当日の呼び名として利用します（本名でなくてもOKです）
+              </p>
+              <input
+                type="text"
+                id="nickname"
+                name="nickname"
+                class="form-input"
+                placeholder="例：たろう / はなこ"
+                maxlength="40"
+                autocomplete="nickname"
+                required
+              >
+              <div id="error-nickname" class="error-message" role="alert" hidden></div>
+            </div>
+
+            <!-- 4. メールアドレス -->
+            <div class="form-group" id="group-email">
+              <label for="email" class="form-label">
+                メールアドレス <span class="badge-required">必須</span>
+              </label>
+              <p class="form-hint">
+                承認通知・オープンチャットURLをお送りします
+              </p>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="form-input"
+                placeholder="例：example@mail.com"
+                autocomplete="email"
+                inputmode="email"
+                required
+              >
+              <div id="error-email" class="error-message" role="alert" hidden></div>
+            </div>
+
+            <!-- 5. 参加ルールへの同意（控えめに配置） -->
+            <div class="form-group form-group-agree" id="group-agreed">
+              <label class="agree-inline" for="agreed">
+                <input type="checkbox" id="agreed" name="agreed" required>
+                <span class="agree-check-sm" aria-hidden="true"></span>
+                <span class="agree-text-sm">「勧誘・営業目的ではないこと」に同意します</span>
+              </label>
+              <div id="error-agreed" class="error-message" role="alert" hidden></div>
+            </div>
+
+            <!-- フォーム全体のエラー（送信失敗など） -->
+            <div id="formGlobalError" class="global-error" role="alert" hidden></div>
+
+            <!-- 送信ボタン -->
+            <div class="submit-area">
+              <button type="submit" id="submitBtn" class="btn-submit">
+                この内容で申し込む
+              </button>
+              <p class="submit-note">
+                送信後、ご入力のメールアドレスへ仮受付メールをお送りします。
+              </p>
+              <button type="button" id="prevStepBtn" class="btn-back-link">
+                ← 日程・職種の選択に戻る
+              </button>
+            </div>
           </div>
         </form>
       </section>
