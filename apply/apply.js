@@ -13,6 +13,8 @@ const GAS_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbw_TbPOregWprP
 
 const STORAGE_KEY_PROFILE = 'furatto_nakame_apply_profile_v1';
 const STORAGE_KEY_UTM = 'furatto_nakame_utm_v1';
+const STORAGE_KEY_EVENTS = 'furatto_nakame_events_cache_v1';
+const EVENTS_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7日
 const PLACEHOLDER_URL = 'ここにGASのWebアプリURLを貼る';
 
 // GAS URL未設定時の動作テスト用ダミー日程（残席3パターン網羅）
@@ -462,25 +464,95 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function fetchSchedules() {
+  function loadEventsCache() {
     try {
-      if (isMockMode) {
+      const raw = localStorage.getItem(STORAGE_KEY_EVENTS);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.events) || typeof parsed.savedAt !== 'number') {
+        return null;
+      }
+      if (Date.now() - parsed.savedAt > EVENTS_CACHE_MAX_AGE_MS) {
+        return null;
+      }
+      return normalizeEvents(parsed.events);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveEventsCache(events) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY_EVENTS,
+        JSON.stringify({
+          savedAt: Date.now(),
+          events: events,
+        })
+      );
+    } catch (_) {
+      // localStorage 無効環境は無視
+    }
+  }
+
+  async function fetchSchedules() {
+    if (isMockMode) {
+      try {
         await delay(300);
         eventsData = DUMMY_EVENTS;
-      } else {
-        const res = await fetch(GAS_ENDPOINT_URL, {
-          method: 'GET',
-          cache: 'no-store',
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const json = await res.json();
-        eventsData = normalizeEvents(json);
+        renderSchedules(eventsData);
+      } catch (err) {
+        console.error('Schedule fetch error:', err);
       }
+      return;
+    }
+
+    // 1. キャッシュがあれば即表示（Stale-While-Revalidate）
+    const cachedEvents = loadEventsCache();
+    let hasRenderedCache = false;
+    if (cachedEvents && cachedEvents.length > 0) {
+      eventsData = cachedEvents;
       renderSchedules(eventsData);
+      hasRenderedCache = true;
+    }
+
+    // 2. 裏側で最新の開催日程・残席数を取得し、差分があれば差し替え
+    try {
+      const res = await fetch(GAS_ENDPOINT_URL, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const freshEvents = normalizeEvents(json);
+      saveEventsCache(freshEvents);
+
+      const isChanged =
+        !hasRenderedCache ||
+        JSON.stringify(freshEvents) !== JSON.stringify(eventsData);
+
+      eventsData = freshEvents;
+      if (isChanged) {
+        const prevSelected = form.querySelector('input[name="eventId"]:checked');
+        const prevSelectedId = prevSelected ? prevSelected.value : '';
+        renderSchedules(eventsData);
+        if (prevSelectedId) {
+          const nextRadio = Array.from(
+            form.querySelectorAll('input[name="eventId"]')
+          ).find((el) => el.value === prevSelectedId && !el.disabled);
+          if (nextRadio) {
+            nextRadio.checked = true;
+          }
+        }
+      }
     } catch (err) {
       console.error('Schedule fetch error:', err);
+      if (hasRenderedCache) {
+        // すでにキャッシュ表示できていればエラーで上書きしない
+        return;
+      }
       scheduleContainer.innerHTML = '';
       const box = document.createElement('div');
       box.className = 'schedule-empty';
