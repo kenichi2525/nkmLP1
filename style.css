@@ -198,7 +198,7 @@ header.scrolled .logo {
 .hero-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1.68 / 1;
   max-height: 46svh;
   overflow: hidden;
   flex-shrink: 0;
@@ -211,9 +211,8 @@ header.scrolled .logo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 65%;
-  transform: scale(1.16);
-  transform-origin: 20% 25%;
+  object-position: center top;
+  transform: none;
   display: block;
 }
 
@@ -889,12 +888,11 @@ footer {
     position: relative;
     inset: auto;
     width: 100%;
-    height: 100%;
+    height: 112%;
     aspect-ratio: auto;
     max-height: none;
-    object-position: center 68%;
-    transform: scale(1.16);
-    transform-origin: 20% 25%;
+    object-position: center top;
+    transform: none;
   }
 
   .hero-content {
