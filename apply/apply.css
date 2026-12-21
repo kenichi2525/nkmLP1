@@ -348,13 +348,14 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .schedule-date-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .radio-dot {
@@ -929,16 +930,6 @@ body {
   .repeat-banner {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .schedule-top {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .seat-badge {
-    margin-left: 30px;
   }
 
   .summary-row {

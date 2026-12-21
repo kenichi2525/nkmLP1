@@ -574,13 +574,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function formatDateWithWeekday(rawDateLabel) {
+    const label = String(rawDateLabel || '').trim();
+    if (!label) return '';
+    // すでに曜日が含まれている場合はそのまま返す
+    if (/[（(][日月火水木金土][)）]/.test(label)) {
+      return label;
+    }
+
+    const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+
+    // 「2026年1月21日」や「2026/1/21」「2026-01-21」形式
+    let match = label.match(/^(\d{4})\s*[年/\-]\s*(\d{1,2})\s*[月/\-]\s*(\d{1,2})\s*日?$/);
+    if (match) {
+      const y = Number(match[1]);
+      const m = Number(match[2]);
+      const d = Number(match[3]);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) {
+        return `${label}（${weekdays[dt.getDay()]}）`;
+      }
+    }
+
+    // 「1月21日」や「1/21」形式（年省略時は現在の年として曜日を算出）
+    match = label.match(/^(\d{1,2})\s*[月/]\s*(\d{1,2})\s*日?$/);
+    if (match) {
+      const y = new Date().getFullYear();
+      const m = Number(match[1]);
+      const d = Number(match[2]);
+      const dt = new Date(y, m - 1, d);
+      if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) {
+        return `${label}（${weekdays[dt.getDay()]}）`;
+      }
+    }
+
+    return label;
+  }
+
   function normalizeEvents(raw) {
     const list = Array.isArray(raw) ? raw : raw && Array.isArray(raw.events) ? raw.events : [];
     return list.map((item) => {
       const remainingNum = Number(item.remaining);
       return {
         eventId: String(item.eventId ?? item.id ?? ''),
-        dateLabel: String(item.dateLabel ?? item.date ?? ''),
+        dateLabel: formatDateWithWeekday(item.dateLabel ?? item.date ?? ''),
         time: String(item.time ?? ''),
         venue: String(item.venue ?? ''),
         capacity: Number(item.capacity ?? 0),
