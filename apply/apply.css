@@ -1,0 +1,856 @@
+/* ふらっとなかめ 独立申込フォーム スタイル（カフェ風・モバイルファースト） */
+
+:root {
+  --bg-ivory: #faf6f0;
+  --bg-card: #fffdf9;
+  --bg-subtle: #f3ece2;
+  --text-brown: #3e322e;
+  --text-muted: #75655d;
+  --border-sand: #e2d5c7;
+  --border-focus: #b98255;
+
+  /* アクセント（落ち着いたグリーン & テラコッタ） */
+  --green-main: #4f6f5d;
+  --green-dark: #3f5a4b;
+  --green-soft: #eaf1ec;
+  --terracotta: #c46e4c;
+  --terracotta-soft: #fbefe9;
+  --amber-text: #a54e2c;
+
+  /* 状態色 */
+  --error-text: #b43c32;
+  --error-bg: #fdf1f0;
+  --error-border: #e5b7b2;
+  --disabled-bg: #f1ede8;
+  --disabled-text: #9d918a;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --shadow-card: 0 12px 36px rgba(62, 50, 46, 0.08);
+  --transition: 0.22s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--text-brown);
+  line-height: 1.7;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.serif {
+  font-family: 'Noto Serif JP', serif;
+}
+
+/* 柔らかい背景オーブ */
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+
+.bg-orb-1 {
+  width: 360px;
+  height: 360px;
+  background: #ead4c0;
+  top: -120px;
+  left: -100px;
+}
+
+.bg-orb-2 {
+  width: 380px;
+  height: 380px;
+  background: #d7e2da;
+  bottom: -140px;
+  right: -110px;
+}
+
+/* レイアウト */
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 36px 16px 48px;
+}
+
+/* ヘッダー */
+.site-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.brand-title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--green-main);
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text-brown);
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.page-lead {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.demo-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--amber-text);
+  background: var(--terracotta-soft);
+  border: 1px solid #ecc6b7;
+  border-radius: 999px;
+}
+
+/* カード */
+.card {
+  background: var(--bg-card);
+  border: 1px solid rgba(226, 213, 199, 0.85);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 28px 22px;
+}
+
+/* リピーター自動入力バナー */
+.repeat-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--green-soft);
+  border: 1px solid #c6d7cb;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 24px;
+  font-size: 0.85rem;
+  color: var(--green-dark);
+}
+
+.repeat-banner-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.45;
+}
+
+.repeat-banner-text strong {
+  font-weight: 700;
+}
+
+.btn-link-clear {
+  flex-shrink: 0;
+  background: #fff;
+  color: var(--text-brown);
+  border: 1px solid #c6d7cb;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.btn-link-clear:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-sand);
+}
+
+/* フォームグループ */
+.form-group {
+  border: none;
+  margin-bottom: 26px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-brown);
+  margin-bottom: 4px;
+}
+
+.label-sub {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.badge-required {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background-color: var(--terracotta);
+  border-radius: 4px;
+  line-height: 1.5;
+}
+
+.form-hint {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.55;
+}
+
+.form-sublabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* テキスト入力 */
+.form-input {
+  width: 100%;
+  padding: 13px 14px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--text-brown);
+  background: #fff;
+  border: 1.5px solid var(--border-sand);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  appearance: none;
+}
+
+.form-input::placeholder {
+  color: #b1a399;
+}
+
+.form-input:focus {
+  border-color: var(--green-main);
+  box-shadow: 0 0 0 3px rgba(79, 111, 93, 0.14);
+}
+
+.form-input.is-invalid {
+  border-color: var(--error-text);
+  background: var(--error-bg);
+}
+
+/* 日程カード型ラジオボタン */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.schedule-loading,
+.schedule-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 16px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-sand);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+  flex-direction: column;
+}
+
+.schedule-loading {
+  flex-direction: row;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid var(--border-sand);
+  border-top-color: var(--green-main);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.schedule-card {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.schedule-card input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.schedule-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1.5px solid var(--border-sand);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition), transform 0.15s ease;
+}
+
+.schedule-card:hover .schedule-card-body {
+  border-color: var(--green-main);
+}
+
+.schedule-card input[type="radio"]:focus-visible + .schedule-card-body {
+  box-shadow: 0 0 0 3px rgba(79, 111, 93, 0.22);
+}
+
+.schedule-card input[type="radio"]:checked + .schedule-card-body {
+  border-color: var(--green-main);
+  background: var(--green-soft);
+  box-shadow: 0 4px 14px rgba(79, 111, 93, 0.12);
+}
+
+.schedule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.schedule-date-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.radio-dot {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #c2b4a6;
+  background: #fff;
+  position: relative;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.schedule-card input[type="radio"]:checked + .schedule-card-body .radio-dot {
+  border-color: var(--green-main);
+  background: var(--green-main);
+}
+
+.schedule-card input[type="radio"]:checked + .schedule-card-body .radio-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.schedule-date {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-brown);
+}
+
+.schedule-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-left: 30px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* 残席バッジ */
+.seat-badge {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.seat-badge.is-open {
+  color: var(--green-dark);
+  background: #e4eee7;
+}
+
+.seat-badge.is-few {
+  color: var(--amber-text);
+  background: var(--terracotta-soft);
+  border: 1px solid #eac2b2;
+}
+
+.seat-badge.is-full {
+  color: #7d726c;
+  background: #e5dfd9;
+}
+
+/* 満席状態 */
+.schedule-card.is-full {
+  cursor: not-allowed;
+}
+
+.schedule-card.is-full .schedule-card-body {
+  background: var(--disabled-bg);
+  border-color: #dfd7ce;
+  color: var(--disabled-text);
+}
+
+.schedule-card.is-full:hover .schedule-card-body {
+  border-color: #dfd7ce;
+}
+
+.schedule-card.is-full .schedule-date,
+.schedule-card.is-full .schedule-meta {
+  color: var(--disabled-text);
+}
+
+.schedule-card.is-full .radio-dot {
+  border-color: #cbc2b9;
+  background: #e9e4de;
+}
+
+/* 職種チェックボックス型ボタン */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.role-chip {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.role-chip input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.role-chip-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 10px;
+  min-height: 48px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--text-brown);
+  background: #fff;
+  border: 1.5px solid var(--border-sand);
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+  text-align: center;
+  user-select: none;
+}
+
+.role-chip:hover .role-chip-box {
+  border-color: var(--green-main);
+}
+
+.role-chip input[type="checkbox"]:focus-visible + .role-chip-box {
+  box-shadow: 0 0 0 3px rgba(79, 111, 93, 0.22);
+}
+
+.role-chip input[type="checkbox"]:checked + .role-chip-box {
+  background: var(--green-soft);
+  border-color: var(--green-main);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+.role-chip input[type="checkbox"]:checked + .role-chip-box::before {
+  content: "✓";
+  font-size: 0.85rem;
+  color: var(--green-main);
+}
+
+/* 「その他」自由記述欄のスムーズ開閉 */
+.role-other-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin-top 0.28s ease;
+  margin-top: 0;
+}
+
+.role-other-wrapper.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 14px;
+}
+
+.role-other-inner {
+  overflow: hidden;
+  padding: 2px 1px;
+}
+
+/* 同意チェックボックス */
+.agree-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-sand);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+  position: relative;
+}
+
+.agree-card:hover {
+  border-color: var(--green-main);
+}
+
+.agree-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.agree-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid #b8a99a;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.agree-card input[type="checkbox"]:focus-visible + .agree-check {
+  box-shadow: 0 0 0 3px rgba(79, 111, 93, 0.25);
+}
+
+.agree-card input[type="checkbox"]:checked + .agree-check {
+  background: var(--green-main);
+  border-color: var(--green-main);
+}
+
+.agree-card input[type="checkbox"]:checked + .agree-check::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.agree-text {
+  font-size: 0.93rem;
+  font-weight: 500;
+  color: var(--text-brown);
+  line-height: 1.5;
+}
+
+/* エラー表示（インライン） */
+.error-message {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--error-text);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.error-message::before {
+  content: "!";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--error-text);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.global-error {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  color: var(--error-text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/* ボタン */
+.submit-area {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.btn-submit {
+  width: 100%;
+  padding: 16px 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: var(--green-main);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(79, 111, 93, 0.28);
+  transition: background-color var(--transition), transform 0.15s ease, box-shadow var(--transition);
+}
+
+.btn-submit:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(79, 111, 93, 0.34);
+}
+
+.btn-submit:disabled {
+  background: #a9b5ad;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.submit-note {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 22px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--text-brown);
+  background: #fff;
+  border: 1.5px solid var(--border-sand);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle);
+  border-color: var(--green-main);
+}
+
+/* 完了画面 */
+.complete-card {
+  text-align: center;
+  padding: 36px 24px;
+  animation: fadeSlideIn 0.35s ease;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.complete-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.complete-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-brown);
+  margin-bottom: 4px;
+}
+
+.complete-subtitle {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--terracotta);
+  margin-bottom: 16px;
+}
+
+.complete-message {
+  font-size: 0.92rem;
+  color: var(--text-brown);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+.summary-box {
+  text-align: left;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-sand);
+  border-radius: var(--radius-md);
+  padding: 18px 18px;
+  margin-bottom: 18px;
+}
+
+.summary-heading {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-sand);
+}
+
+.summary-list {
+  display: grid;
+  gap: 10px;
+}
+
+.summary-row {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.summary-row dt {
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.summary-row dd {
+  color: var(--text-brown);
+  word-break: break-word;
+}
+
+.complete-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+}
+
+.complete-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* フッター */
+.site-footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ユーティリティ */
+[hidden] {
+  display: none !important;
+}
+
+/* レスポンシブ */
+@media (min-width: 520px) {
+  .page-wrapper {
+    padding: 48px 20px 64px;
+  }
+
+  .card {
+    padding: 36px 34px;
+  }
+
+  .role-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .page-title {
+    font-size: 1.5rem;
+  }
+
+  .card {
+    padding: 24px 16px;
+  }
+
+  .repeat-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .schedule-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .seat-badge {
+    margin-left: 30px;
+  }
+
+  .summary-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

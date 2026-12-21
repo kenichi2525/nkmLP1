@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- テスト公開用：本番公開時はこの1行を削除してください -->
+  <meta name="robots" content="noindex">
+
+  <title>ふらっとなかめ 参加申込フォーム</title>
+  <meta name="description" content="看護職のキャリア・サードプレイス「ふらっとなかめ」の参加申込フォームです。本名不要・ログイン不要、スマホから30秒でお申し込みいただけます。">
+
+  <!-- Canonical（パラメータ付きURLによる評価分散防止。実際の設置URLに合わせて更新してください） -->
+  <link rel="canonical" href="https://arch-career.com/apply/">
+
+  <!-- OGP / Twitterカード設定 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ふらっとなかめ">
+  <meta property="og:title" content="ふらっとなかめ 参加申込フォーム">
+  <meta property="og:description" content="病院以外で働く看護職に出会えるサードプレイス「ふらっとなかめ」の参加申込ページです。スマホから30秒で簡単にお申し込みいただけます。">
+  <meta property="og:url" content="https://arch-career.com/apply/">
+  <meta property="og:image" content="https://arch-career.com/hero.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ふらっとなかめ 参加申込フォーム">
+  <meta name="twitter:description" content="看護職のキャリア・サードプレイス「ふらっとなかめ」の参加申込ページです。">
+  <meta name="twitter:image" content="https://arch-career.com/hero.png">
+
+  <!-- Google Fonts（既存LPと世界観を統一） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+
+  <!--
+    GA4 計測タグ設置箇所
+    本番・検証時は以下のコメントを外し、G-XXXXXXXXXX を実際の測定IDに置き換えてください。
+    ※ guide.archcareer.com ↔ arch-career.com のクロスドメイン計測を有効にするため、
+       GA4管理画面 → データストリーム → タグ設定を行う → ドメインの設定 に両ドメインを登録してください。
+  -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX', {
+      linker: {
+        domains: ['arch-career.com', 'guide.archcareer.com']
+      }
+    });
+  </script>
+  -->
+
+  <link rel="stylesheet" href="apply.css">
+</head>
+<body>
+  <!-- 背景の柔らかな装飾 -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <!-- シンプルなヘッダー（ArchNurse表記なし） -->
+    <header class="site-header">
+      <div class="brand-title serif">ふらっとなかめ</div>
+      <h1 class="page-title serif">参加申込フォーム</h1>
+      <p class="page-lead">
+        ログイン・本名不要。スマホから約30秒でお申し込みいただけます。
+      </p>
+      <div id="demoModeBadge" class="demo-badge" hidden>
+        動作テストモード（ダミー日程・モック送信）
+      </div>
+    </header>
+
+    <main>
+      <!-- フォームカード -->
+      <section id="formSection" class="card form-card" aria-label="参加申込フォーム">
+        <!-- リピーター向け自動入力バナー -->
+        <div id="repeatBanner" class="repeat-banner" role="status" hidden>
+          <div class="repeat-banner-text">
+            <strong>前回の入力内容を自動で反映しました</strong>
+            <span>（日程を選んで送信するだけです）</span>
+          </div>
+          <button type="button" id="clearProfileBtn" class="btn-link-clear">
+            入力をクリア
+          </button>
+        </div>
+
+        <form id="applyForm" novalidate>
+          <!-- 1. 希望日程 -->
+          <fieldset class="form-group" id="group-eventId">
+            <legend class="form-label">
+              希望日程 <span class="badge-required">必須</span>
+            </legend>
+            <p class="form-hint">参加を希望する開催回を1つお選びください。</p>
+
+            <div id="scheduleContainer" class="schedule-list" aria-live="polite">
+              <div class="schedule-loading">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>開催日程を読み込んでいます...</span>
+              </div>
+            </div>
+
+            <div id="error-eventId" class="error-message" role="alert" hidden></div>
+          </fieldset>
+
+          <!-- 2. 表示名・ニックネーム -->
+          <div class="form-group" id="group-nickname">
+            <label for="nickname" class="form-label">
+              表示名・ニックネーム <span class="badge-required">必須</span>
+            </label>
+            <p class="form-hint">
+              オープンチャットでの表示名や、当日の呼び名として利用します（本名でなくてもOKです）
+            </p>
+            <input
+              type="text"
+              id="nickname"
+              name="nickname"
+              class="form-input"
+              placeholder="例：はな / ケン"
+              maxlength="40"
+              autocomplete="nickname"
+              required
+            >
+            <div id="error-nickname" class="error-message" role="alert" hidden></div>
+          </div>
+
+          <!-- 3. メールアドレス -->
+          <div class="form-group" id="group-email">
+            <label for="email" class="form-label">
+              メールアドレス <span class="badge-required">必須</span>
+            </label>
+            <p class="form-hint">
+              承認通知・オープンチャットURLをお送りします
+            </p>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="form-input"
+              placeholder="例：example@mail.com"
+              autocomplete="email"
+              inputmode="email"
+              required
+            >
+            <div id="error-email" class="error-message" role="alert" hidden></div>
+          </div>
+
+          <!-- 4. 職種（複数選択可） -->
+          <fieldset class="form-group" id="group-roles">
+            <legend class="form-label">
+              職種 <span class="badge-required">必須</span>
+              <span class="label-sub">（複数選択可）</span>
+            </legend>
+            <p class="form-hint">当てはまるものをすべてお選びください。</p>
+
+            <div class="role-grid">
+              <label class="role-chip">
+                <input type="checkbox" name="roles" value="看護師">
+                <span class="role-chip-box">看護師</span>
+              </label>
+              <label class="role-chip">
+                <input type="checkbox" name="roles" value="保健師">
+                <span class="role-chip-box">保健師</span>
+              </label>
+              <label class="role-chip">
+                <input type="checkbox" name="roles" value="助産師">
+                <span class="role-chip-box">助産師</span>
+              </label>
+              <label class="role-chip">
+                <input type="checkbox" name="roles" value="看護学生">
+                <span class="role-chip-box">看護学生</span>
+              </label>
+              <label class="role-chip">
+                <input type="checkbox" name="roles" value="その他" id="roleOtherCheckbox">
+                <span class="role-chip-box">その他</span>
+              </label>
+            </div>
+
+            <!-- 「その他」選択時のみスムーズに表示 -->
+            <div id="roleOtherWrapper" class="role-other-wrapper" aria-hidden="true">
+              <div class="role-other-inner">
+                <label for="roleOther" class="form-sublabel">
+                  その他の職種をご記入ください <span class="badge-required">必須</span>
+                </label>
+                <input
+                  type="text"
+                  id="roleOther"
+                  name="roleOther"
+                  class="form-input"
+                  placeholder="例：養護教諭、臨床検査技師 など"
+                  maxlength="60"
+                  disabled
+                >
+                <div id="error-roleOther" class="error-message" role="alert" hidden></div>
+              </div>
+            </div>
+
+            <div id="error-roles" class="error-message" role="alert" hidden></div>
+          </fieldset>
+
+          <!-- 5. 参加ルールへの同意 -->
+          <div class="form-group" id="group-agreed">
+            <div class="form-label">
+              参加ルールへの同意 <span class="badge-required">必須</span>
+            </div>
+            <label class="agree-card" for="agreed">
+              <input type="checkbox" id="agreed" name="agreed" required>
+              <span class="agree-check" aria-hidden="true"></span>
+              <span class="agree-text">「勧誘・営業目的ではないこと」に同意します。</span>
+            </label>
+            <div id="error-agreed" class="error-message" role="alert" hidden></div>
+          </div>
+
+          <!-- フォーム全体のエラー（送信失敗など） -->
+          <div id="formGlobalError" class="global-error" role="alert" hidden></div>
+
+          <!-- 送信ボタン -->
+          <div class="submit-area">
+            <button type="submit" id="submitBtn" class="btn-submit">
+              この内容で申し込む
+            </button>
+            <p class="submit-note">
+              送信後、ご入力のメールアドレスへ仮受付メールをお送りします。
+            </p>
+          </div>
+        </form>
+      </section>
+
+      <!-- 完了画面（同一ページ内で切り替え） -->
+      <section id="completeSection" class="card complete-card" aria-live="polite" hidden>
+        <div class="complete-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"></path>
+          </svg>
+        </div>
+        <h2 class="complete-title serif">お申し込みを受け付けました</h2>
+        <p class="complete-subtitle">（現在は「仮受付」の状態です）</p>
+        <p class="complete-message">
+          ご入力いただいたメールアドレス宛に仮受付メールをお送りしました。<br>
+          運営にて内容を確認のうえ、確定メール（オープンチャットURL・参加コード付き）をお送りいたします。
+        </p>
+
+        <div class="summary-box">
+          <h3 class="summary-heading">申込内容サマリー</h3>
+          <dl id="summaryList" class="summary-list"></dl>
+        </div>
+
+        <p class="complete-note">
+          ※メールが届かない場合は、迷惑メールフォルダをご確認のうえ運営までご連絡ください。
+        </p>
+
+        <div class="complete-actions">
+          <button type="button" id="backToFormBtn" class="btn-secondary">
+            別の回に申し込む
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; 2026 ふらっとなかめ</p>
+    </footer>
+  </div>
+
+  <script src="apply.js"></script>
+</body>
+</html>
