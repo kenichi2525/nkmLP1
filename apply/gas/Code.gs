@@ -27,6 +27,8 @@
  *    L列: utm_medium
  *    M列: 1週間前リマインド送信済
  *    N列: 前日リマインド送信済
+ *    O列: 参加回数
+ *    P列: 参加理由
  *
  * ※ 確定メール送信用のトリガー設定：
  *    Apps Script の左メニュー「トリガー」から、
@@ -100,6 +102,8 @@ function setupSheets() {
       'utm_medium',
       '1週間前リマインド送信済',
       '前日リマインド送信済',
+      '参加回数',
+      '参加理由',
     ]);
   }
 }
@@ -182,6 +186,9 @@ function doPost(e) {
     const email = String(data.email || '').trim();
     const roles = Array.isArray(data.roles) ? data.roles.join('、') : String(data.roles || '');
     const roleOther = String(data.roleOther || '').trim();
+    const participationCount = String(data.participationCount || '').trim();
+    const participationReason =
+      participationCount === '初めて' ? String(data.participationReason || '').trim() : '';
     const agreed = data.agreed ? '同意済み' : '未同意';
     const utmSource = String(data.utm_source || '').trim();
     const utmContent = String(data.utm_content || '').trim();
@@ -197,6 +204,8 @@ function doPost(e) {
       return jsonResponse({ status: 'error', message: '申込一覧シートが見つかりません' });
     }
 
+    ensureParticipationHeaders(sheet);
+
     const now = new Date();
     sheet.appendRow([
       now,                       // A: 申込日時
@@ -211,6 +220,10 @@ function doPost(e) {
       utmSource,                 // J: utm_source
       utmContent,                // K: utm_content
       utmMedium,                 // L: utm_medium
+      '',                        // M: 1週間前リマインド送信済
+      '',                        // N: 前日リマインド送信済
+      participationCount,        // O: 参加回数
+      participationReason,       // P: 参加理由
     ]);
 
     // 日程情報取得
@@ -224,6 +237,8 @@ function doPost(e) {
       eventInfo: eventInfo,
       roles: roles,
       roleOther: roleOther,
+      participationCount: participationCount,
+      participationReason: participationReason,
     });
 
     return jsonResponse({ status: 'ok' });
@@ -351,6 +366,13 @@ function sendProvisionalEmail(params) {
     ? `${params.roles}（その他：${params.roleOther}）`
     : params.roles;
 
+  const participationLine = params.participationCount
+    ? `\n\n■ 参加回数\n${params.participationCount}` +
+      (params.participationCount === '初めて' && params.participationReason
+        ? `\n\n■ 参加理由\n${params.participationReason}`
+        : '')
+    : '';
+
   const subject = '【ふらっとなかめ】お申し込みありがとうございます（仮受付）';
   const body =
     `${params.nickname} さん\n\n` +
@@ -360,7 +382,7 @@ function sendProvisionalEmail(params) {
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `■ 希望日程\n${eventLine}\n\n` +
     `■ 表示名・ニックネーム\n${params.nickname}\n\n` +
-    `■ 職種\n${roleLine}\n` +
+    `■ 職種\n${roleLine}${participationLine}\n` +
     `━━━━━━━━━━━━━━━━━━━━\n\n` +
     `これから内容や人数を確認したうえで改めて確定メールをお送りします。\n` +
     `当日連絡用のオープンチャットURLと参加コードは確定メールでお伝えします。\n\n` +
@@ -488,6 +510,13 @@ function ensureReminderHeaders(appliesSheet) {
   const nHeader = String(appliesSheet.getRange(1, 14).getDisplayValue() || '').trim();
   if (!mHeader) appliesSheet.getRange(1, 13).setValue('1週間前リマインド送信済');
   if (!nHeader) appliesSheet.getRange(1, 14).setValue('前日リマインド送信済');
+}
+
+function ensureParticipationHeaders(appliesSheet) {
+  const oHeader = String(appliesSheet.getRange(1, 15).getDisplayValue() || '').trim();
+  const pHeader = String(appliesSheet.getRange(1, 16).getDisplayValue() || '').trim();
+  if (!oHeader) appliesSheet.getRange(1, 15).setValue('参加回数');
+  if (!pHeader) appliesSheet.getRange(1, 16).setValue('参加理由');
 }
 
 function getTodayJstStart() {
