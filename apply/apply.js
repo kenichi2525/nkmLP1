@@ -185,6 +185,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const roleOtherCheckbox = document.getElementById('roleOtherCheckbox');
   const roleOtherWrapper = document.getElementById('roleOtherWrapper');
   const roleOtherInput = document.getElementById('roleOther');
+  const participationCountRadios = Array.from(
+    document.querySelectorAll('input[name="participationCount"]')
+  );
+  const countFirstRadio = document.getElementById('countFirstRadio');
+  const participationReasonWrapper = document.getElementById('participationReasonWrapper');
+  const participationReasonInput = document.getElementById('participationReason');
   const agreedCheckbox = document.getElementById('agreed');
   const submitBtn = document.getElementById('submitBtn');
   const formGlobalError = document.getElementById('formGlobalError');
@@ -219,10 +225,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // 「参加回数」選択時（「初めて」のみ参加理由欄を開閉）
+  participationCountRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      clearFieldError('participationCount');
+      const isFirst = Boolean(countFirstRadio && countFirstRadio.checked);
+      toggleParticipationReasonField(isFirst, isFirst);
+      if (!isFirst) {
+        clearFieldError('participationReason');
+      }
+    });
+  });
+
   // 入力変更時に該当エラーを解除
   nicknameInput.addEventListener('input', () => clearFieldError('nickname'));
   emailInput.addEventListener('input', () => clearFieldError('email'));
   roleOtherInput.addEventListener('input', () => clearFieldError('roleOther'));
+  participationReasonInput.addEventListener('input', () => clearFieldError('participationReason'));
   agreedCheckbox.addEventListener('change', () => clearFieldError('agreed'));
   roleCheckboxes.forEach((cb) => {
     cb.addEventListener('change', () => clearFieldError('roles'));
@@ -270,6 +289,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     roleOtherInput.value = '';
     toggleRoleOtherField(false, false);
+    participationCountRadios.forEach((radio) => {
+      radio.checked = false;
+    });
+    participationReasonInput.value = '';
+    toggleParticipationReasonField(false, false);
     repeatBanner.hidden = true;
     clearAllErrors();
     goToStep(1);
@@ -342,6 +366,11 @@ document.addEventListener('DOMContentLoaded', () => {
     completeSection.hidden = true;
     formSection.hidden = false;
     agreedCheckbox.checked = false;
+    participationCountRadios.forEach((radio) => {
+      radio.checked = false;
+    });
+    participationReasonInput.value = '';
+    toggleParticipationReasonField(false, false);
     const checkedDate = form.querySelector('input[name="eventId"]:checked');
     if (checkedDate) checkedDate.checked = false;
 
@@ -461,6 +490,22 @@ document.addEventListener('DOMContentLoaded', () => {
       roleOtherInput.disabled = true;
       roleOtherInput.required = false;
       roleOtherInput.value = '';
+    }
+  }
+
+  function toggleParticipationReasonField(show, shouldFocus) {
+    if (show) {
+      participationReasonWrapper.classList.add('is-open');
+      participationReasonWrapper.setAttribute('aria-hidden', 'false');
+      participationReasonInput.disabled = false;
+      if (shouldFocus) {
+        setTimeout(() => participationReasonInput.focus(), 120);
+      }
+    } else {
+      participationReasonWrapper.classList.remove('is-open');
+      participationReasonWrapper.setAttribute('aria-hidden', 'true');
+      participationReasonInput.disabled = true;
+      participationReasonInput.value = '';
     }
   }
 
@@ -712,9 +757,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function collectPayload() {
     const selectedRadio = form.querySelector('input[name="eventId"]:checked');
+    const selectedCountRadio = form.querySelector('input[name="participationCount"]:checked');
     const selectedRoles = roleCheckboxes
       .filter((cb) => cb.checked)
       .map((cb) => cb.value);
+    const participationCount = selectedCountRadio ? selectedCountRadio.value : '';
 
     return {
       eventId: selectedRadio ? selectedRadio.value : '',
@@ -722,6 +769,9 @@ document.addEventListener('DOMContentLoaded', () => {
       email: emailInput.value.trim(),
       roles: selectedRoles,
       roleOther: roleOtherCheckbox.checked ? roleOtherInput.value.trim() : '',
+      participationCount: participationCount,
+      participationReason:
+        participationCount === '初めて' ? participationReasonInput.value.trim() : '',
       agreed: agreedCheckbox.checked,
       utm_source: currentUtm.utm_source,
       utm_content: currentUtm.utm_content,
@@ -777,6 +827,13 @@ document.addEventListener('DOMContentLoaded', () => {
         message: 'メールアドレスの形式が正しくないようです。',
       };
     }
+    if (!data.participationCount) {
+      return {
+        field: 'participationCount',
+        errorType: 'no_participation_count',
+        message: '参加回数をお選びください。',
+      };
+    }
     if (!data.agreed) {
       return {
         field: 'agreed',
@@ -829,8 +886,12 @@ document.addEventListener('DOMContentLoaded', () => {
       { label: '表示名', value: payload.nickname },
       { label: 'メールアドレス', value: payload.email },
       { label: '職種', value: rolesText },
-      { label: '参加ルール', value: '同意済み（勧誘・営業目的ではないこと）' },
+      { label: '参加回数', value: payload.participationCount },
     ];
+    if (payload.participationCount === '初めて' && payload.participationReason) {
+      rows.push({ label: '参加理由', value: payload.participationReason });
+    }
+    rows.push({ label: '参加ルール', value: '同意済み（勧誘・営業目的ではないこと）' });
 
     summaryList.innerHTML = '';
     rows.forEach((row) => {
@@ -880,15 +941,27 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function clearAllErrors() {
-    ['eventId', 'nickname', 'email', 'roles', 'roleOther', 'agreed'].forEach(
-      clearFieldError
-    );
+    [
+      'eventId',
+      'nickname',
+      'email',
+      'roles',
+      'roleOther',
+      'participationCount',
+      'participationReason',
+      'agreed',
+    ].forEach(clearFieldError);
     formGlobalError.textContent = '';
     formGlobalError.hidden = true;
   }
 
   function focusErrorElement(field) {
-    const groupId = field === 'roleOther' ? 'group-roles' : `group-${field}`;
+    const groupId =
+      field === 'roleOther'
+        ? 'group-roles'
+        : field === 'participationReason'
+          ? 'group-participationCount'
+          : `group-${field}`;
     const target = document.getElementById(groupId);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });

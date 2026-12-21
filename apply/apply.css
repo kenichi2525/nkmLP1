@@ -466,7 +466,8 @@ body {
   cursor: pointer;
 }
 
-.role-chip input[type="checkbox"] {
+.role-chip input[type="checkbox"],
+.role-chip input[type="radio"] {
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -496,21 +497,39 @@ body {
   border-color: var(--green-main);
 }
 
-.role-chip input[type="checkbox"]:focus-visible + .role-chip-box {
+.role-chip input[type="checkbox"]:focus-visible + .role-chip-box,
+.role-chip input[type="radio"]:focus-visible + .role-chip-box {
   box-shadow: 0 0 0 3px rgba(79, 111, 93, 0.22);
 }
 
-.role-chip input[type="checkbox"]:checked + .role-chip-box {
+.role-chip input[type="checkbox"]:checked + .role-chip-box,
+.role-chip input[type="radio"]:checked + .role-chip-box {
   background: var(--green-soft);
   border-color: var(--green-main);
   color: var(--green-dark);
   font-weight: 700;
 }
 
-.role-chip input[type="checkbox"]:checked + .role-chip-box::before {
+.role-chip input[type="checkbox"]:checked + .role-chip-box::before,
+.role-chip input[type="radio"]:checked + .role-chip-box::before {
   content: "✓";
   font-size: 0.85rem;
   color: var(--green-main);
+}
+
+/* 参加回数ラジオボタン */
+.count-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* 参加理由テキストエリア */
+.form-textarea {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.6;
+  font-family: inherit;
 }
 
 /* 「その他」自由記述欄のスムーズ開閉 */
