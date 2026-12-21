@@ -44,7 +44,7 @@
     });
   </script>
 
-  <link rel="stylesheet" href="apply.css?v=20261221d">
+  <link rel="stylesheet" href="apply.css?v=20261221e">
 </head>
 <body>
   <!-- 背景の柔らかな装飾 -->
@@ -67,7 +67,7 @@
         <!-- ステップインジケーター -->
         <div class="step-indicator" aria-label="入力ステップ">
           <div class="step-labels">
-            <span id="stepLabel1" class="step-label is-active">1. 日程・職種</span>
+            <span id="stepLabel1" class="step-label is-active">1. 日程・職種・参加回数</span>
             <span id="stepLabel2" class="step-label">2. 連絡先・送信</span>
           </div>
           <div class="step-progress-track" aria-hidden="true">
@@ -159,6 +159,45 @@
               <div id="error-roles" class="error-message" role="alert" hidden></div>
             </fieldset>
 
+            <!-- 3. 参加回数 -->
+            <fieldset class="form-group" id="group-participationCount">
+              <legend class="form-label">
+                参加回数 <span class="badge-required">必須</span>
+              </legend>
+
+              <div class="count-grid">
+                <label class="role-chip">
+                  <input type="radio" name="participationCount" value="初めて" id="countFirstRadio">
+                  <span class="role-chip-box">初めて</span>
+                </label>
+                <label class="role-chip">
+                  <input type="radio" name="participationCount" value="2回目以降" id="countRepeatRadio">
+                  <span class="role-chip-box">2回目以降</span>
+                </label>
+              </div>
+
+              <!-- 「初めて」選択時のみスムーズに表示 -->
+              <div id="participationReasonWrapper" class="role-other-wrapper" aria-hidden="true">
+                <div class="role-other-inner">
+                  <label for="participationReason" class="form-sublabel">
+                    参加理由（簡単にひとことお願いします）
+                  </label>
+                  <textarea
+                    id="participationReason"
+                    name="participationReason"
+                    class="form-input form-textarea"
+                    rows="2"
+                    placeholder="例：3年目で企業への転職に興味があった"
+                    maxlength="300"
+                    disabled
+                  ></textarea>
+                  <div id="error-participationReason" class="error-message" role="alert" hidden></div>
+                </div>
+              </div>
+
+              <div id="error-participationCount" class="error-message" role="alert" hidden></div>
+            </fieldset>
+
             <!-- 次へボタン -->
             <div class="submit-area">
               <button type="button" id="nextStepBtn" class="btn-submit">
@@ -214,45 +253,6 @@
               <div id="error-email" class="error-message" role="alert" hidden></div>
             </div>
 
-            <!-- 5. 参加回数 -->
-            <fieldset class="form-group" id="group-participationCount">
-              <legend class="form-label">
-                参加回数 <span class="badge-required">必須</span>
-              </legend>
-
-              <div class="count-grid">
-                <label class="role-chip">
-                  <input type="radio" name="participationCount" value="初めて" id="countFirstRadio">
-                  <span class="role-chip-box">初めて</span>
-                </label>
-                <label class="role-chip">
-                  <input type="radio" name="participationCount" value="2回目以降（リピート）" id="countRepeatRadio">
-                  <span class="role-chip-box">2回目以降（リピート）</span>
-                </label>
-              </div>
-
-              <!-- 「初めて」選択時のみスムーズに表示 -->
-              <div id="participationReasonWrapper" class="role-other-wrapper" aria-hidden="true">
-                <div class="role-other-inner">
-                  <label for="participationReason" class="form-sublabel">
-                    参加理由（簡単にひとことお願いします）
-                  </label>
-                  <textarea
-                    id="participationReason"
-                    name="participationReason"
-                    class="form-input form-textarea"
-                    rows="2"
-                    placeholder="例：3年目で企業への転職に興味があった"
-                    maxlength="300"
-                    disabled
-                  ></textarea>
-                  <div id="error-participationReason" class="error-message" role="alert" hidden></div>
-                </div>
-              </div>
-
-              <div id="error-participationCount" class="error-message" role="alert" hidden></div>
-            </fieldset>
-
             <!-- 6. 参加ルールへの同意（控えめに配置） -->
             <div class="form-group form-group-agree" id="group-agreed">
               <label class="agree-inline" for="agreed">
@@ -275,7 +275,7 @@
                 送信後、ご入力のメールアドレスへ仮受付メールをお送りします。
               </p>
               <button type="button" id="prevStepBtn" class="btn-back-link">
-                ← 日程・職種の選択に戻る
+                ← 日程・職種・参加回数の選択に戻る
               </button>
             </div>
           </div>
@@ -318,6 +318,6 @@
     </footer>
   </div>
 
-  <script src="apply.js?v=20261221d"></script>
+  <script src="apply.js?v=20261221e"></script>
 </body>
 </html>

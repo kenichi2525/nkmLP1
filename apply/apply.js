@@ -435,6 +435,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     stepSelectionSummary.appendChild(dateItem);
     stepSelectionSummary.appendChild(roleItem);
+
+    if (payload.participationCount) {
+      const countItem = document.createElement('span');
+      countItem.className = 'selection-summary-item';
+      const countLabel = document.createElement('span');
+      countLabel.className = 'selection-summary-label';
+      countLabel.textContent = '参加回数';
+      const countVal = document.createElement('span');
+      countVal.textContent = payload.participationCount;
+      countItem.appendChild(countLabel);
+      countItem.appendChild(countVal);
+      stepSelectionSummary.appendChild(countItem);
+    }
   }
   function fireFormStartOnce() {
     if (hasFormStarted) return;
@@ -801,6 +814,13 @@ document.addEventListener('DOMContentLoaded', () => {
         message: '「その他」を選択した場合は内容をご入力ください。',
       };
     }
+    if (!data.participationCount) {
+      return {
+        field: 'participationCount',
+        errorType: 'no_participation_count',
+        message: '参加回数をお選びください。',
+      };
+    }
     return null;
   }
 
@@ -825,13 +845,6 @@ document.addEventListener('DOMContentLoaded', () => {
         field: 'email',
         errorType: 'invalid_email',
         message: 'メールアドレスの形式が正しくないようです。',
-      };
-    }
-    if (!data.participationCount) {
-      return {
-        field: 'participationCount',
-        errorType: 'no_participation_count',
-        message: '参加回数をお選びください。',
       };
     }
     if (!data.agreed) {
