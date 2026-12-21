@@ -19,16 +19,16 @@
  *    D列: メール
  *    E列: 職種
  *    F列: その他
- *    G列: 同意
- *    H列: ステータス（例: 仮受付 / 承認 / キャンセル）
- *    I列: 確定メール送信済
- *    J列: utm_source
- *    K列: utm_content
- *    L列: utm_medium
- *    M列: 1週間前リマインド送信済
- *    N列: 前日リマインド送信済
- *    O列: 参加回数
- *    P列: 参加理由
+ *    G列: 参加回数
+ *    H列: 参加理由
+ *    I列: 同意
+ *    J列: ステータス（例: 仮受付 / 承認 / キャンセル）
+ *    K列: 確定メール送信済
+ *    L列: utm_source
+ *    M列: utm_content
+ *    N列: utm_medium
+ *    O列: 1週間前リマインド送信済
+ *    P列: 前日リマインド送信済
  *
  * ※ 確定メール送信用のトリガー設定：
  *    Apps Script の左メニュー「トリガー」から、
@@ -94,6 +94,8 @@ function setupSheets() {
       'メール',
       '職種',
       'その他',
+      '参加回数',
+      '参加理由',
       '同意',
       'ステータス',
       '確定メール送信済',
@@ -102,8 +104,6 @@ function setupSheets() {
       'utm_medium',
       '1週間前リマインド送信済',
       '前日リマインド送信済',
-      '参加回数',
-      '参加理由',
     ]);
   }
 }
@@ -124,11 +124,11 @@ function doGet() {
   const countMap = {};
   if (appliesSheet && appliesSheet.getLastRow() >= 2) {
     const applyRows = appliesSheet
-      .getRange(2, 1, appliesSheet.getLastRow() - 1, 9)
+      .getRange(2, 1, appliesSheet.getLastRow() - 1, 11)
       .getDisplayValues();
     applyRows.forEach((row) => {
       const eventKey = normalizeEventIdKey(row[1]);
-      const status = String(row[7] || '').trim();
+      const status = String(row[9] || '').trim(); // J列: ステータス
       if (eventKey && status !== 'キャンセル') {
         countMap[eventKey] = (countMap[eventKey] || 0) + 1;
       }
@@ -214,16 +214,16 @@ function doPost(e) {
       email,                     // D: メール
       roles,                     // E: 職種
       roleOther,                 // F: その他
-      agreed,                    // G: 同意
-      '仮受付',                  // H: ステータス
-      '',                        // I: 確定メール送信済
-      utmSource,                 // J: utm_source
-      utmContent,                // K: utm_content
-      utmMedium,                 // L: utm_medium
-      '',                        // M: 1週間前リマインド送信済
-      '',                        // N: 前日リマインド送信済
-      participationCount,        // O: 参加回数
-      participationReason,       // P: 参加理由
+      participationCount,        // G: 参加回数
+      participationReason,       // H: 参加理由
+      agreed,                    // I: 同意
+      '仮受付',                  // J: ステータス
+      '',                        // K: 確定メール送信済
+      utmSource,                 // L: utm_source
+      utmContent,                // M: utm_content
+      utmMedium,                 // N: utm_medium
+      '',                        // O: 1週間前リマインド送信済
+      '',                        // P: 前日リマインド送信済
     ]);
 
     // 日程情報取得
@@ -268,19 +268,19 @@ function handleStatusEdit(e) {
   const row = e.range.getRow();
   const col = e.range.getColumn();
 
-  // H列(8列目)「ステータス」かつ2行目以降のみ処理
-  if (row < 2 || col !== 8) return;
+  // J列(10列目)「ステータス」かつ2行目以降のみ処理
+  if (row < 2 || col !== 10) return;
 
   const newStatus = String(e.range.getValue() || '').trim();
   if (newStatus !== '承認') return;
 
-  const sentCell = sheet.getRange(row, 9); // I列: 確定メール送信済
+  const sentCell = sheet.getRange(row, 11); // K列: 確定メール送信済
   if (String(sentCell.getValue() || '').trim() !== '') {
     // 二重送信防止
     return;
   }
 
-  const values = sheet.getRange(row, 1, 1, 9).getValues()[0];
+  const values = sheet.getRange(row, 1, 1, 11).getValues()[0];
   const eventId = String(values[1] || '').trim();
   const nickname = String(values[2] || '').trim();
   const email = String(values[3] || '').trim();
@@ -466,7 +466,7 @@ function sendReminderEmails() {
   });
 
   const numRows = appliesSheet.getLastRow() - 1;
-  const applyRows = appliesSheet.getRange(2, 1, numRows, 14).getDisplayValues();
+  const applyRows = appliesSheet.getRange(2, 1, numRows, 16).getDisplayValues();
   const nowLabel = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
 
   for (let i = 0; i < applyRows.length; i++) {
@@ -475,9 +475,9 @@ function sendReminderEmails() {
     const eventKey = normalizeEventIdKey(row[1]);
     const nickname = String(row[2] || '').trim();
     const email = String(row[3] || '').trim();
-    const status = String(row[7] || '').trim();
-    const weekSent = String(row[12] || '').trim(); // M列
-    const daySent = String(row[13] || '').trim();  // N列
+    const status = String(row[9] || '').trim();    // J列
+    const weekSent = String(row[14] || '').trim(); // O列
+    const daySent = String(row[15] || '').trim();  // P列
 
     if (status !== '承認' || !email || !eventKey) continue;
     const eventInfo = eventMap[eventKey];
@@ -492,7 +492,7 @@ function sendReminderEmails() {
         eventId: eventInfo.eventId,
         eventInfo: eventInfo,
       });
-      appliesSheet.getRange(rowIndex, 13).setValue(nowLabel);
+      appliesSheet.getRange(rowIndex, 15).setValue(nowLabel);
     } else if (diffDays === 1 && daySent === '') {
       sendOneDayReminderEmail({
         email: email,
@@ -500,23 +500,23 @@ function sendReminderEmails() {
         eventId: eventInfo.eventId,
         eventInfo: eventInfo,
       });
-      appliesSheet.getRange(rowIndex, 14).setValue(nowLabel);
+      appliesSheet.getRange(rowIndex, 16).setValue(nowLabel);
     }
   }
 }
 
 function ensureReminderHeaders(appliesSheet) {
-  const mHeader = String(appliesSheet.getRange(1, 13).getDisplayValue() || '').trim();
-  const nHeader = String(appliesSheet.getRange(1, 14).getDisplayValue() || '').trim();
-  if (!mHeader) appliesSheet.getRange(1, 13).setValue('1週間前リマインド送信済');
-  if (!nHeader) appliesSheet.getRange(1, 14).setValue('前日リマインド送信済');
+  const oHeader = String(appliesSheet.getRange(1, 15).getDisplayValue() || '').trim();
+  const pHeader = String(appliesSheet.getRange(1, 16).getDisplayValue() || '').trim();
+  if (!oHeader) appliesSheet.getRange(1, 15).setValue('1週間前リマインド送信済');
+  if (!pHeader) appliesSheet.getRange(1, 16).setValue('前日リマインド送信済');
 }
 
 function ensureParticipationHeaders(appliesSheet) {
-  const oHeader = String(appliesSheet.getRange(1, 15).getDisplayValue() || '').trim();
-  const pHeader = String(appliesSheet.getRange(1, 16).getDisplayValue() || '').trim();
-  if (!oHeader) appliesSheet.getRange(1, 15).setValue('参加回数');
-  if (!pHeader) appliesSheet.getRange(1, 16).setValue('参加理由');
+  const gHeader = String(appliesSheet.getRange(1, 7).getDisplayValue() || '').trim();
+  const hHeader = String(appliesSheet.getRange(1, 8).getDisplayValue() || '').trim();
+  if (!gHeader) appliesSheet.getRange(1, 7).setValue('参加回数');
+  if (!hHeader) appliesSheet.getRange(1, 8).setValue('参加理由');
 }
 
 function getTodayJstStart() {
