@@ -394,6 +394,7 @@ function sendProvisionalEmail(params) {
     to: params.email,
     subject: subject,
     body: body,
+    name: 'ふらっとなかめ運営｜ArchNurse',
   });
 }
 
@@ -423,6 +424,7 @@ function sendApprovedEmail(params) {
     to: params.email,
     subject: subject,
     body: body,
+    name: 'ふらっとなかめ運営｜ArchNurse',
   });
 }
 
@@ -581,6 +583,7 @@ function sendOneWeekReminderEmail(params) {
     to: params.email,
     subject: subject,
     body: body,
+    name: 'ふらっとなかめ運営｜ArchNurse',
   });
 }
 
@@ -619,6 +622,7 @@ function sendOneDayReminderEmail(params) {
     to: params.email,
     subject: subject,
     body: body,
+    name: 'ふらっとなかめ運営｜ArchNurse',
   });
 }
 
