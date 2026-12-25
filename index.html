@@ -24,6 +24,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+  <!-- GA4 計測タグ -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q2THXM2P4N"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q2THXM2P4N', {
+      linker: {
+        domains: ['arch-career.com', 'guide.arch-career.com']
+      }
+    });
+  </script>
   <link rel="stylesheet" href="style.css?v=20261223a">
 </head>
 <body>
@@ -36,7 +48,7 @@
     <div class="container nav-container">
       <div class="logo serif">ふらっとなかめ</div>
       <nav>
-        <a href="https://arch-career.com/lp/apply/" class="header-cta">参加申し込み</a>
+        <a href="https://arch-career.com/lp/apply/" class="header-cta" data-cta-location="header_apply">参加申し込み</a>
       </nav>
     </div>
   </header>
@@ -58,12 +70,12 @@
         </p>
         <div class="hero-actions">
           <div class="cta-primary-group">
-            <a href="https://arch-career.com/lp/apply/" class="cta-btn">参加申し込み・日程を見る</a>
+            <a href="https://arch-career.com/lp/apply/" class="cta-btn" data-cta-location="hero_apply">参加申し込み・日程を見る</a>
             <p class="cta-note">LINE登録不要・スマホから30秒ですぐ申し込めます</p>
           </div>
           <div class="cta-secondary-group">
             <p class="cta-secondary-lead">今はまだ検討中・最新の開催情報や詳細を知りたい方へ</p>
-            <a href="https://lin.ee/7Pdge82" class="cta-sublink">公式LINEで最新情報を受け取る →</a>
+            <a href="https://lin.ee/7Pdge82" class="cta-sublink" data-cta-location="hero_line">公式LINEで最新情報を受け取る →</a>
           </div>
         </div>
       </div>
@@ -289,13 +301,13 @@
         <h2 class="serif footer-heading">選ぶたび、私になる</h2>
         <div class="footer-actions">
           <div class="cta-primary-group">
-            <a href="https://arch-career.com/lp/apply/" class="cta-btn">参加申し込み・日程を見る</a>
+            <a href="https://arch-career.com/lp/apply/" class="cta-btn" data-cta-location="footer_apply">参加申し込み・日程を見る</a>
             <p class="cta-note cta-note-light">LINE登録不要・まずは日程チェックだけでもOK</p>
           </div>
           <div class="footer-secondary-box">
             <p class="footer-secondary-title">今はまだ申し込まないけど、詳しい情報・最新情報を知りたい方へ</p>
             <p class="footer-secondary-desc">次回の開催日程やイベントの雰囲気などを、公式LINEでお届けしています。</p>
-            <a href="https://lin.ee/7Pdge82" class="footer-line-btn">公式LINEで最新情報を受け取る →</a>
+            <a href="https://lin.ee/7Pdge82" class="footer-line-btn" data-cta-location="footer_line">公式LINEで最新情報を受け取る →</a>
           </div>
         </div>
       </div>
@@ -315,7 +327,7 @@
       </div>
       <button id="closePopupBtn" class="close-btn" aria-label="閉じる">✕</button>
     </div>
-    <a href="https://arch-career.com/lp/apply/" class="b2-btn">
+    <a href="https://arch-career.com/lp/apply/" class="b2-btn" data-cta-location="floating_apply">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
         <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -326,6 +338,6 @@
     </a>
   </div>
 
-  <script src="main.js"></script>
+  <script src="main.js?v=20261225a"></script>
 </body>
 </html>
