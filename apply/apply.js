@@ -9,7 +9,7 @@
 // =========================================================================
 // 設定エリア（デプロイ後にここを差し替えてください）
 // =========================================================================
-const GAS_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbw_TbPOregWprPYtvRXviv3NzvyvSOJBbnTyFvogABRcYGm1PHxIyMv4xnMoylhMW1lYQ/exec';
+const GAS_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbwDgd02hvTHh2SUdNkxBltdWVUxA777Tabd8L8HB6ilsjO4NTPtchjbnrR5uHyGjzZATA/exec';
 
 const STORAGE_KEY_PROFILE = 'furatto_nakame_apply_profile_v1';
 const STORAGE_KEY_UTM = 'furatto_nakame_utm_v1';
@@ -654,13 +654,19 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // 「1月21日」や「1/21」形式（年省略時は現在の年として曜日を算出）
+    // 「1月21日」や「1/21」形式（年省略時は年またぎを考慮して年を算出）
     match = label.match(/^(\d{1,2})\s*[月/]\s*(\d{1,2})\s*日?$/);
     if (match) {
-      const y = new Date().getFullYear();
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const m = Number(match[1]);
       const d = Number(match[2]);
-      const dt = new Date(y, m - 1, d);
+      let y = today.getFullYear();
+      let dt = new Date(y, m - 1, d);
+      if (dt.getTime() < today.getTime() - 180 * 24 * 60 * 60 * 1000) {
+        y += 1;
+        dt = new Date(y, m - 1, d);
+      }
       if (dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d) {
         return `${label}（${weekdays[dt.getDay()]}）`;
       }

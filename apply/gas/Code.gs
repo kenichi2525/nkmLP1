@@ -41,6 +41,8 @@ const SPREADSHEET_ID = '1NCyRkzEoT14guP3R45LpeIlx8Su3Oi8KNAPTdAg_msw';
 const SHEET_EVENTS = '日程マスタ';
 const SHEET_APPLIES = '申込一覧';
 const EVENT_ID_PREFIX = 'TGS';
+// 申込通知メールの送信先（複数指定はカンマ区切り。空欄の場合はGAS実行アカウントのメールアドレスへ送信）
+const ADMIN_NOTIFY_EMAIL = 'archnurse2020@gmail.com';
 
 function getSpreadsheet() {
   return SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -241,6 +243,28 @@ function doPost(e) {
       participationReason: participationReason,
     });
 
+    // 運営向けの新規申込通知メール自動送信
+    try {
+      sendAdminNotificationEmail({
+        submittedAt: now,
+        email: email,
+        nickname: nickname,
+        eventId: eventId,
+        eventInfo: eventInfo,
+        roles: roles,
+        roleOther: roleOther,
+        participationCount: participationCount,
+        participationReason: participationReason,
+        utmSource: utmSource,
+        utmContent: utmContent,
+        utmMedium: utmMedium,
+        spreadsheetUrl: ss.getUrl(),
+      });
+    } catch (notifyErr) {
+      // 通知メール失敗でも申込受付自体は成功として返す
+      console.error('Admin notification email failed:', notifyErr);
+    }
+
     return jsonResponse({ status: 'ok' });
   } catch (err) {
     return jsonResponse({ status: 'error', message: String(err) });
@@ -399,6 +423,75 @@ function sendProvisionalEmail(params) {
     body: body,
     name: 'ふらっとなかめ運営｜ArchNurse',
   });
+}
+
+function sendAdminNotificationEmail(params) {
+  const configured = String(ADMIN_NOTIFY_EMAIL || '').trim();
+  const recipient = configured || Session.getEffectiveUser().getEmail();
+  if (!recipient) {
+    console.warn('ADMIN_NOTIFY_EMAIL is empty and effective user email could not be retrieved.');
+    return;
+  }
+
+  const submittedLabel = Utilities.formatDate(
+    params.submittedAt || new Date(),
+    'Asia/Tokyo',
+    'yyyy/MM/dd HH:mm'
+  );
+
+  const eventLine = params.eventInfo
+    ? `${params.eventInfo.dateLabel} ${params.eventInfo.time}\n会場：${params.eventInfo.venue}（ID：${params.eventInfo.eventId}）`
+    : `開催ID：${params.eventId}`;
+
+  const roleLine = params.roleOther
+    ? `${params.roles}（その他：${params.roleOther}）`
+    : params.roles;
+
+  const participationLine = params.participationCount
+    ? `\n■ 参加回数\n${params.participationCount}` +
+      (params.participationCount === '初めて' && params.participationReason
+        ? `\n\n■ 参加理由\n${params.participationReason}`
+        : '') +
+      '\n'
+    : '';
+
+  const utmParts = [];
+  if (params.utmSource) utmParts.push(`source: ${params.utmSource}`);
+  if (params.utmMedium) utmParts.push(`medium: ${params.utmMedium}`);
+  if (params.utmContent) utmParts.push(`content: ${params.utmContent}`);
+  const utmLine = utmParts.length > 0 ? `\n■ 流入元（UTM）\n${utmParts.join(' / ')}\n` : '';
+
+  const sheetLine = params.spreadsheetUrl
+    ? `\n▼ スプレッドシート（申込一覧）を確認・承認する\n${params.spreadsheetUrl}\n`
+    : '';
+
+  const subject = `【ふらっとなかめ】新規申し込みが入りました（${params.nickname} さん）`;
+  const body =
+    `ふらっとなかめ参加申込フォームに新しい申し込みが入りました。\n\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `■ 申込日時\n${submittedLabel}\n\n` +
+    `■ 希望日程\n${eventLine}\n\n` +
+    `■ 表示名・ニックネーム\n${params.nickname}\n\n` +
+    `■ メールアドレス\n${params.email}\n\n` +
+    `■ 職種\n${roleLine}\n` +
+    `${participationLine}` +
+    `${utmLine}` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `${sheetLine}\n` +
+    `内容を確認のうえ、スプレッドシートのJ列「ステータス」を「承認」に変更すると、\n` +
+    `参加者へ確定メール（オープンチャットURL付き）が自動送信されます。`;
+
+  const mailOptions = {
+    to: recipient,
+    subject: subject,
+    body: body,
+    name: 'ふらっとなかめ申込通知',
+  };
+  if (params.email) {
+    mailOptions.replyTo = params.email;
+  }
+
+  MailApp.sendEmail(mailOptions);
 }
 
 function sendApprovedEmail(params) {
