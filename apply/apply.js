@@ -511,6 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
       participationReasonWrapper.classList.add('is-open');
       participationReasonWrapper.setAttribute('aria-hidden', 'false');
       participationReasonInput.disabled = false;
+      participationReasonInput.required = true;
       if (shouldFocus) {
         setTimeout(() => participationReasonInput.focus(), 120);
       }
@@ -518,6 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
       participationReasonWrapper.classList.remove('is-open');
       participationReasonWrapper.setAttribute('aria-hidden', 'true');
       participationReasonInput.disabled = true;
+      participationReasonInput.required = false;
       participationReasonInput.value = '';
     }
   }
@@ -825,6 +827,13 @@ document.addEventListener('DOMContentLoaded', () => {
         field: 'participationCount',
         errorType: 'no_participation_count',
         message: '参加回数をお選びください。',
+      };
+    }
+    if (data.participationCount === '初めて' && !data.participationReason) {
+      return {
+        field: 'participationReason',
+        errorType: 'no_participation_reason',
+        message: '参加回数で「初めて」を選択した場合は参加理由をご入力ください。',
       };
     }
     return null;
